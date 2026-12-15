@@ -1,0 +1,35 @@
+{
+  "appName": "Reso-Mate",
+  "tagline": "Give what you can. Ask for what you need.",
+  "health": {
+    "loading": "Waking up the server...",
+    "ready": "Server ready.",
+    "error": "The server could not be reached. Please try again."
+  },
+  "accessibility": {
+    "skipToContent": "Skip to content"
+  },
+  "auth": {
+    "register": "Create account",
+    "login": "Log in",
+    "email": "Email",
+    "password": "Password",
+    "displayName": "Display name",
+    "trust": "Your exact address is never shown."
+  },
+  "posts": {
+    "feed": "Nearby gifts",
+    "create": "Create GIVE post",
+    "publish": "Publish post",
+    "title": "Title",
+    "description": "Description",
+    "request": "Request this item",
+    "empty": "No gifts nearby yet. Be the first to post one.",
+    "accept": "Accept",
+    "decline": "Decline"
+  },
+  "chat": {
+    "send": "Send",
+    "message": "Message"
+  }
+}

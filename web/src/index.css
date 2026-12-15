@@ -1,0 +1,36 @@
+:root {
+  --color-primary: #175cd3;
+  --color-primary-hover: #1849a9;
+  --color-text: #172b4d;
+  --color-muted: #475467;
+  --color-border: #d0d5dd;
+  --color-background: #f8fafc;
+  --color-success: #067647;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  font-family: system-ui, sans-serif;
+  color: var(--color-text);
+  background: var(--color-background);
+  font-size: 16px;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; min-height: 100vh; }
+button, input { font: inherit; }
+button, a { min-height: 44px; }
+:focus-visible { outline: 3px solid #84adff; outline-offset: 2px; }
+.skip-link {
+  position: absolute;
+  left: var(--space-4);
+  top: -100px;
+  padding: var(--space-3) var(--space-4);
+  background: white;
+  color: var(--color-text);
+  z-index: 100;
+}
+.skip-link:focus { top: var(--space-2); }
