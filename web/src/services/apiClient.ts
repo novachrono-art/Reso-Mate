@@ -1,3 +1,5 @@
+import en from '../i18n/en.json'
+
 const API_URL = (import.meta.env.VITE_API_URL as string | undefined) ?? 'http://localhost:4000'
 
 export class ApiError extends Error {
@@ -34,16 +36,16 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   try {
     response = await fetch(`${API_URL}${path}`, { ...options, headers })
   } catch {
-    throw new ApiError(0, 'Waking up the server...')
+    throw new ApiError(0, en.common.waking)
   }
 
   if (response.status === 401) {
     sessionStorage.removeItem('resomate.token')
-    window.location.assign('/login')
+    window.location.assign('/auth/login')
   }
 
   if (!response.ok) {
-    throw new ApiError(response.status, 'The server could not complete the request.')
+    throw new ApiError(response.status, en.common.requestFailed)
   }
   return response.json() as Promise<T>
 }

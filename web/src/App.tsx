@@ -12,8 +12,8 @@ function Landing() {
     <main id="main-content" style={{ maxWidth: '42rem', margin: '0 auto', padding: '2rem 1rem' }}>
       <h1>{en.appName}</h1>
       <p>{en.tagline}</p>
-      <a href="/auth/register">Create an account</a>
-      <a href="/auth/login" style={{ marginLeft: '1rem' }}>Log in</a>
+      <a href="/auth/register">{en.common.createAccount}</a>
+      <a href="/auth/login" style={{ marginLeft: '1rem' }}>{en.common.logIn}</a>
     </main>
   )
 }

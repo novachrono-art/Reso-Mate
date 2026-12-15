@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import en from '../../i18n/en.json'
 
 interface Props {
   open: boolean
@@ -37,7 +38,7 @@ export function Dialog({ open, title, children, onClose }: Props) {
     >
       <h2 id="dialog-title">{title}</h2>
       {children}
-      <button type="button" onClick={close}>Close</button>
+      <button type="button" onClick={close}>{en.common.close}</button>
     </dialog>
   )
 }

@@ -198,9 +198,9 @@ Each phase should record what was done, why it was done, why it was needed, the 
 | 2 | HLD, schema, API contract, acceptance criteria, and wireframes | Complete | Make architecture and implementation boundaries explicit before code. |
 | 3 | Skeleton, database migration, health endpoint, base UI, and early deployment | Complete locally - external deployment pending | Establish a runnable full-stack baseline and fix CORS before feature work. |
 | 4 | Register/login, posts, feed, requests, and chat feature loop | Complete locally - live integration pending | Complete the requested MVP workflow in clean layered slices. |
-| 5 | Error hardening, privacy, constraints, accessibility, and documentation | In progress - live/manual checks pending | Ensure the MVP fails safely and remains usable and private. |
+| 5 | Error hardening, privacy, constraints, accessibility, and documentation | In progress - live and manual checks pending | Ensure the MVP fails safely and remains usable and private. |
 | 6 | Demo, explanation, future-step boundary, and final handoff | In progress - deployed URLs pending | Demonstrate and explain the bounded MVP with no undocumented scope. |
-| 7 | Testing and accessibility | Pending | Catch broken rules, API regressions, and major WCAG issues before release. |
+| 7 | Testing and accessibility | In progress - manual browser checks pending | Catch broken rules, API regressions, and major accessibility issues before release. |
 | 8 | Deployment and smoke verification | Pending | Deliver a working public MVP and verify the deployed flow. |
 
 ### Phase 1: Understand
@@ -263,11 +263,11 @@ Each phase should record what was done, why it was done, why it was needed, the 
 - **Result:** A future agent can implement the MVP against written architecture, SQL, API, acceptance, and screen contracts without re-reading the entire problem statement.
 - **Trade-offs:** The design is intentionally MVP-focused. GIST scaling, caching, pagination hardening, dedicated realtime scaling, and Supabase RLS/JWT minting are documented but not implemented.
 - **Verification:** The design files cover the required HLD topics, fixed schema issues, all MVP endpoints, three acceptance scenarios, and the specified screens.
-- **Next phase:** Proceed to Phase 3 (LLD): implement the layered module structure, DTO boundaries, repository interfaces, state machines, typed errors, and composition root.
+- **Next phase:** Proceed to Phase 3: create the skeleton, environment configuration, health route, base UI, and early deployment setup.
 
 ### Phase 3: Skeleton
 
-- **Status:** In progress
+- **Status:** Complete locally - external deployment pending
 - **Time box:** 15-30 minutes
 - **Why we did this phase:** To create the smallest runnable frontend and API baseline, validate the database health path, establish shared UI rules, and move CORS/deployment configuration early.
 - **Why it was needed:** The project was still documentation-only. This phase adds a buildable structure and health signal so later authentication, posts, requests, and chat are not built on unverified infrastructure.
@@ -302,7 +302,7 @@ Each phase should record what was done, why it was done, why it was needed, the 
 
 ### Phase 4: Feature Loop
 
-- **Status:** In progress
+- **Status:** Complete locally - live integration pending
 - **Time box:** 30-75 minutes
 - **Why we did this phase:** To implement the complete one-workflow MVP through separate feature slices: register/login, GIVE posts, nearby feed, request acceptance, and chat.
 - **Why it was needed:** Phase 3 established buildable infrastructure, but no user-facing domain workflow existed. This phase adds the only required product journey and protects location, authorization, and state-transition rules.
@@ -364,7 +364,7 @@ Each phase should record what was done, why it was done, why it was needed, the 
 
 ### Phase 5: Harden
 
-- **Status:** In progress
+- **Status:** In progress - live and manual checks pending
 - **Time box:** 75-85 minutes
 - **Why we did this phase:** To verify that all implementation paths fail safely, private fields remain hidden, chat authorization is participant-only, database constraints reject bad rows, and the UI remains accessible.
 - **Why it was needed:** Feature code alone could still expose sensitive fields, accept illegal database rows, crash the app during database outages, or fail keyboard and low-vision users.
@@ -401,7 +401,10 @@ Each phase should record what was done, why it was done, why it was needed, the 
 - Added a landing-page jest-axe test using Vitest and jsdom.
 - Shared UI copy remains centralized in `en.json`.
 - The layout retains visible focus, the skip link, semantic labels, 44px touch targets, 320px minimum support, and reduced-risk zoom behavior.
-- The final Lighthouse score and keyboard-only walkthrough require manual browser verification.
+- Keyboard-only walkthrough: **Not done**; requires a deployed browser.
+- 320px width check: **Not done**; requires a deployed browser.
+- 200% zoom check: **Not done**; requires a deployed browser.
+- Lighthouse accessibility >= 90: **Not done**; requires a deployed browser.
 
 #### Database outage and documentation
 
@@ -410,12 +413,43 @@ Each phase should record what was done, why it was done, why it was needed, the 
 
 - **Result:** Automated API and UI hardening checks pass. Database constraint execution and browser-manual checks remain pending because no live credentials or deployed origin are available.
 - **Trade-offs:** Automated axe catches common violations but does not replace keyboard or visual review. Lighthouse and 200% zoom evidence must be collected in a real browser after deployment.
-- **Verification:** API build passes, API tests pass 8/8, frontend build passes, frontend axe test passes 1/1. Live constraint SQL and DB-outage deployment smoke checks are not yet executed.
+- **Verification:** API build passes, API tests pass 18/18, frontend build passes, frontend tests pass 4/4, and the constraint script was not executed because `DATABASE_URL` is unset. Playwright spec is present and Chromium is installed, but the live flow was skipped because no reachable API health endpoint was available.
 - **Next phase:** Run live constraint tests and browser accessibility checks, complete the external Phase 3 deployment, then proceed to final deployment/smoke verification.
+
+#### Review hardening pass - 2026-12-15
+
+Task 1 location fallback:
+- Changed `web/src/features/auth/AuthPage.tsx`, `web/src/features/posts/FeedPage.tsx`, and `web/src/components/LocationPrompt.tsx`.
+- Added denied-permission and invalid-coordinate Vitest coverage.
+
+Task 2 chat race:
+- Changed `web/src/features/chat/ChatPage.tsx` and added `web/src/features/chat/mergeMessages.ts`.
+- Added merge coverage for a live/history duplicate.
+
+Task 3 Supabase key usage:
+- Verified code and docs contain no legacy Supabase service-key references.
+- API and browser paths use `SUPABASE_ANON_KEY` and `VITE_SUPABASE_ANON_KEY`.
+
+Task 4 API hardening:
+- Changed `api/src/app.ts`, `api/src/middleware/errorHandler.ts`, and `api/src/services/authService.ts`.
+- Added trust-proxy, password-length, timing-protection, and unknown-IP rate-limit tests.
+
+Task 5 state transitions:
+- Added `api/src/domain/stateMachine.ts`.
+- Changed request/post repositories and services plus API routes.
+- Added state-transition and accept-auto-decline tests.
+
+Task 6 database constraints:
+- Updated `docs/db_constraint_tests.sql` to use `BEGIN ... ROLLBACK` and cover enum values.
+- Recorded NOT RUN evidence in `docs/evidence/constraint-tests-2026-12-15.txt`.
+
+Task 7 two-browser evidence:
+- Added `web/playwright.config.ts`, `web/tests/two-browser.spec.ts`, and `docs/evidence/README.md`.
+- Chromium and the HTML report were created; the live flow was skipped because no reachable API was available.
 
 ### Phase 6: Demo and Explain
 
-- **Status:** In progress
+- **Status:** In progress - deployed URLs pending
 - **Time box:** 85-90 minutes
 - **Why we did this phase:** To prepare a concrete two-browser demonstration, explain major decisions and trade-offs, separate MVP scope from future work, and define the final handoff evidence.
 - **Why it was needed:** A working build should be demonstrated and explained without implying that deployment, Realtime, database migration, or browser accessibility has been verified where credentials and a browser environment are unavailable.
@@ -461,6 +495,21 @@ The final flow keeps the modular-monolith HLD and service/repository LLD boundar
 - **Trade-offs:** The live demonstration is deferred rather than fabricated. Vercel/Render Supabase integration may still reveal deployment or CORS issues even though local builds pass.
 - **Verification:** API build/test and frontend build/test pass locally. Public URL, live migration, Lighthouse, 320px/zoom, and two-browser delivery remain manual.
 - **Next phase:** A deployment operator should apply the Supabase migration, configure Render and Vercel from placeholder environment variables, verify health/CORS, then fill the live URLs and final accessibility evidence.
+
+### Phase 7: Testing and Accessibility
+
+- **Status:** In progress - manual browser checks pending
+- **Why we did this phase:** To verify domain behavior, privacy, API validation, chat deduplication, and common accessibility failures.
+- **Why it was needed:** Automated builds and tests catch regressions, but manual browser checks are still required for real keyboard and zoom behavior.
+- **What we changed:** Added API unit/supertest coverage, UI Vitest/axe coverage, state-transition tests, merge tests, location tests, and a Playwright two-context spec.
+- **Verification:** API build passes and 18 API tests pass. Frontend build passes and 4 frontend tests pass. Lighthouse, keyboard-only, 320px, and 200% zoom remain not done. Two-browser live execution was skipped because no reachable API/DB was available.
+- **Next phase:** Complete live database and browser evidence after deployment credentials are available.
+
+### Phase 8: Deployment and Smoke Verification
+
+- **Status:** Pending
+- **Why this phase is needed:** To verify the public SPA, API, database, CORS, cold-start, and live chat in the actual hosting environments.
+- **What remains:** Apply the migration, configure Render and Vercel, set CORS, verify `/health`, complete the two-browser run, and fill deployed URLs and evidence.
 
 ### Phase entry template
 

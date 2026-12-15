@@ -48,7 +48,7 @@ export function AuthPage() {
       }
       navigate('/feed')
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Please try again.')
+      setError(cause instanceof Error ? cause.message : en.common.tryAgain)
     } finally {
       setBusy(false)
     }

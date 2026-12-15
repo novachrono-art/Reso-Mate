@@ -88,4 +88,13 @@ describe('API skeleton', () => {
       expect(response.status).not.toBe(429)
     }
   })
+
+  it('returns the generic 401 for a login password over 72 bytes', async () => {
+    const response = await request(app).post('/auth/login').send({
+      email: 'member@example.com',
+      password: 'a'.repeat(73),
+    })
+    expect(response.status).toBe(401)
+    expect(response.body.error).toBe('Email or password is incorrect')
+  })
 })

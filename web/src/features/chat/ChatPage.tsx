@@ -46,7 +46,7 @@ export function ChatPage() {
         historyLoaded = true
       })
       .catch((cause) => {
-        setError(cause instanceof Error ? cause.message : 'Chat unavailable.')
+        setError(cause instanceof Error ? cause.message : en.chat.unavailable)
         historyLoaded = true
       })
 
@@ -65,13 +65,13 @@ export function ChatPage() {
       setMessages((current) => mergeMessages(current, [message]) as Message[])
       event.currentTarget.reset()
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Message not sent.')
+      setError(cause instanceof Error ? cause.message : en.chat.sendFailed)
     }
   }
 
   return (
     <main id="main-content" style={{ maxWidth: '42rem', margin: '0 auto', padding: '2rem 1rem' }}>
-      <h1>Chat</h1>
+      <h1>{en.chat.title}</h1>
       {error && <p role="alert">{error}</p>}
       <div aria-live="polite" aria-relevant="additions" style={{ display: 'grid', gap: '0.75rem' }}>
         {messages.map((message) => <p key={message.id}>{message.body}</p>)}

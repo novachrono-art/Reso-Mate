@@ -35,11 +35,24 @@
     "status": "Status",
     "loading": "Loading post...",
     "failed": "Request failed.",
-    "completeFailed": "The post could not be completed."
+    "completeFailed": "The post could not be completed.",
+    "view": "View post",
+    "feedError": "Location or server access failed. Allow location and try again."
+  },
+  "common": {
+    "tryAgain": "Please try again.",
+    "close": "Close",
+    "createAccount": "Create an account",
+    "logIn": "Log in",
+    "waking": "Waking up the server...",
+    "requestFailed": "The server could not complete the request."
   },
   "chat": {
     "send": "Send",
-    "message": "Message"
+    "message": "Message",
+    "title": "Chat",
+    "unavailable": "Chat unavailable.",
+    "sendFailed": "Message not sent."
   },
   "location": {
     "reason": "We use your location to show gifts within about 5 km. Your exact address is never shown.",
