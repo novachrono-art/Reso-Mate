@@ -21,6 +21,15 @@ Supabase Realtime is only a chat delivery side channel. The API is the source of
 signup -> create post -> nearby feed -> request -> accept -> chat room -> send message -> live delivery
 ```
 
+## State transitions
+
+```text
+Post: AVAILABLE -> PENDING -> COMPLETED
+Request: PENDING -> ACCEPTED | DECLINED | CANCELED
+```
+
+Accepting a request changes every other PENDING request for the post to DECLINED and creates the room in the same transaction.
+
 ## Decisions
 
 - **I chose a modular monolith, not microservices.** It minimizes deployment and operational work for one solo developer in a 90-minute MVP build. **Trade-off:** later scale may require extracting modules.

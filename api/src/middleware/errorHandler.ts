@@ -11,7 +11,7 @@ export function errorHandler(
   if (error instanceof ZodError) {
     response.status(400).json({
       code: 'INVALID_INPUT',
-      error: 'Please check the submitted fields.',
+      error: error.issues[0]?.message ?? 'Please check the submitted fields.',
       fields: error.issues.map((issue) => issue.path.join('.')),
     })
     return

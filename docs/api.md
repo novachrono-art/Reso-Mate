@@ -10,6 +10,8 @@
 | GET | `/posts/:postId` | Bearer JWT | `200 { post }` | `401` unauthenticated; `404` post absent |
 | POST | `/posts/:postId/requests` | Bearer JWT | `201 { request }` | `400` invalid input; `401` unauthenticated; `404` post absent; `409` duplicate or already handled; `422` self-request |
 | PATCH | `/requests/:requestId` | Bearer JWT | `200 { request, room? }` | `400` invalid input; `401` unauthenticated; `404` request absent or not owner; `409` already handled; `422` illegal transition |
+| POST | `/requests/:id/cancel` | Bearer JWT | `200 { request }` | `400` invalid UUID; `401` unauthenticated; `404` requester mismatch; `422` non-PENDING |
+| POST | `/posts/:id/complete` | Bearer JWT | `200 { post }` | `400` invalid UUID; `401` unauthenticated; `404` owner mismatch; `422` non-PENDING |
 | GET | `/requests/incoming` | Bearer JWT | `200 { requests }` | `401` unauthenticated |
 | GET | `/requests/mine` | Bearer JWT | `200 { requests }` | `401` unauthenticated |
 | GET | `/rooms/:roomId/messages` | Bearer JWT | `200 { messages }` | `401` unauthenticated; `404` room unavailable or non-participant |

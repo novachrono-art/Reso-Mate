@@ -12,6 +12,17 @@ import { AppError } from './domain/errors.js'
 
 type AuthedRequest = Request & { userId?: string }
 
+export const registerSchema = z.object({
+  email: z.string().email(),
+  password: z.string().min(8).refine(
+    (value) => Buffer.byteLength(value, 'utf8') <= 72,
+    'Password must be 72 bytes or fewer.',
+  ),
+  display_name: z.string().min(1).max(100),
+  latitude: z.number().min(-90).max(90),
+  longitude: z.number().min(-180).max(180),
+})
+
 function param(request: AuthedRequest, name: string): string {
   const value = request.params[name]
   return Array.isArray(value) ? value[0] : value
@@ -27,6 +38,8 @@ export function createApp() {
   const app = express()
 
   app.disable('x-powered-by')
+  // Render terminates TLS and proxies requests, so trust one proxy for the real client IP.
+  app.set('trust proxy', 1)
   app.use(helmet())
   app.use(cors({ origin: env.CORS_ORIGIN }))
   app.use(express.json())
@@ -46,13 +59,7 @@ export function createApp() {
   })
 
   app.post('/auth/register', asyncRoute(async (request, response) => {
-    const input = z.object({
-      email: z.string().email(),
-      password: z.string().min(8),
-      display_name: z.string().min(1).max(100),
-      latitude: z.number().min(-90).max(90),
-      longitude: z.number().min(-180).max(180),
-    }).parse(request.body)
+    const input = registerSchema.parse(request.body)
     response.status(201).json(await container.auth.register(input))
   }))
 
@@ -61,6 +68,9 @@ export function createApp() {
       email: z.string().email(),
       password: z.string().min(1),
     }).parse(request.body)
+    if (Buffer.byteLength(input.password, 'utf8') > 72) {
+      throw new AppError(401, 'INVALID_CREDENTIALS', 'Email or password is incorrect')
+    }
     response.status(200).json(await container.auth.login(input))
   }))
 
@@ -109,13 +119,26 @@ export function createApp() {
   }))
 
   app.patch('/requests/:requestId', authMiddleware, asyncRoute(async (request, response) => {
+    const params = z.object({ requestId: z.string().uuid() }).parse(request.params)
     const input = z.object({ action: z.enum(['ACCEPT', 'DECLINE']) }).parse(request.body)
     if (!request.userId) throw new AppError(401, 'UNAUTHORIZED', 'Authentication required')
     if (input.action === 'ACCEPT') {
-      response.status(200).json(await container.requests.accept(param(request, 'requestId'), request.userId))
+      response.status(200).json(await container.requests.accept(params.requestId, request.userId))
       return
     }
-    response.status(200).json(await container.requests.decline(param(request, 'requestId'), request.userId))
+    response.status(200).json(await container.requests.decline(params.requestId, request.userId))
+  }))
+
+  app.post('/requests/:id/cancel', authMiddleware, asyncRoute(async (request, response) => {
+    const params = z.object({ id: z.string().uuid() }).parse(request.params)
+    if (!request.userId) throw new AppError(401, 'UNAUTHORIZED', 'Authentication required')
+    response.status(200).json(await container.requests.cancel(params.id, request.userId))
+  }))
+
+  app.post('/posts/:id/complete', authMiddleware, asyncRoute(async (request, response) => {
+    const params = z.object({ id: z.string().uuid() }).parse(request.params)
+    if (!request.userId) throw new AppError(401, 'UNAUTHORIZED', 'Authentication required')
+    response.status(200).json(await container.posts.complete(params.id, request.userId))
   }))
 
   app.get('/requests/incoming', authMiddleware, asyncRoute(async (request, response) => {

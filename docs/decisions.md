@@ -24,3 +24,8 @@ Add only when requested or justified by measured need:
 - AI helper for writing listings
 - PWA/offline support
 - feed caching and dedicated realtime scaling
+
+## Deferred reversals
+
+- Cancelling an ACCEPTED request is deferred because it needs a reversal rule and notification design.
+- Reopening a post after cancellation of an accepted request is deferred for the same reason.

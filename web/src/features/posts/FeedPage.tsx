@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { Card } from '../../components/ui/Card'
@@ -5,16 +6,17 @@ import { Button } from '../../components/ui/Button'
 import en from '../../i18n/en.json'
 import { apiClient } from '../../services/apiClient'
 import type { Post } from './PostTypes'
+import { LocationPrompt, type Coordinates } from '../../components/LocationPrompt'
 
 export function FeedPage() {
+  const [coordinates, setCoordinates] = useState<Coordinates | null>(null)
   const query = useQuery({
-    queryKey: ['feed'],
+    queryKey: ['feed', coordinates],
+    enabled: coordinates !== null,
     queryFn: async () => {
-      const position = await new Promise<GeolocationPosition>((resolve, reject) =>
-        navigator.geolocation.getCurrentPosition(resolve, reject),
-      )
+      if (!coordinates) return { posts: [] as Post[] }
       return apiClient.get<{ posts: Post[] }>(
-        `/posts/feed?lat=${position.coords.latitude}&lon=${position.coords.longitude}&limit=20&offset=0`,
+        `/posts/feed?lat=${coordinates.latitude}&lon=${coordinates.longitude}&limit=20&offset=0`,
       )
     },
   })
@@ -22,6 +24,7 @@ export function FeedPage() {
   return (
     <main id="main-content" style={{ maxWidth: '42rem', margin: '0 auto', padding: '2rem 1rem' }}>
       <h1>{en.posts.feed}</h1>
+      {!coordinates && <LocationPrompt onCoordinates={setCoordinates} />}
       <Link to="/posts/create"><Button type="button">{en.posts.create}</Button></Link>
       {query.isLoading && <p role="status">{en.health.loading}</p>}
       {query.isError && <p role="alert">Location or server access failed. Allow location and try again.</p>}

@@ -1,0 +1,12 @@
+Constraint tests: NOT RUN
+Reason: DATABASE_URL is not set in the current process and no api/.env or web/.env.local exists in the workspace.
+
+The script was not executed against production or any database.
+
+Exact command to run with psql:
+Set-Location C:\Users\tilak\Downloads\Reso-Mate
+psql "$env:DATABASE_URL" -v ON_ERROR_STOP=1 -f .\docs\db_constraint_tests.sql
+
+If psql is unavailable, Node fallback:
+Set-Location C:\Users\tilak\Downloads\Reso-Mate\api
+node --input-type=module -e "import 'dotenv/config'; import fs from 'node:fs'; import pg from 'pg'; const client=new pg.Client({connectionString:process.env.DATABASE_URL,ssl:{rejectUnauthorized:false}}); await client.connect(); await client.query(fs.readFileSync('../docs/db_constraint_tests.sql','utf8')); await client.end();"

@@ -74,6 +74,13 @@ export class PostgresRequestRepository implements RequestRepository {
       if (requestUpdate.rowCount !== 1) {
         throw new RuleViolationError('This request cannot be accepted.')
       }
+      await client.query(
+        `UPDATE item_requests SET status = 'DECLINED'
+         WHERE post_id = $1
+           AND id <> $2
+           AND status = 'PENDING'`,
+        [postId, requestId],
+      )
       const postUpdate = await client.query(
         `UPDATE posts SET status = 'PENDING'
          WHERE id = $1 AND giver_id = $2 AND status = 'AVAILABLE'`,
@@ -110,6 +117,22 @@ export class PostgresRequestRepository implements RequestRepository {
       [requestId, giverId],
     )
     if (!result.rows[0]) throw new RuleViolationError('This request cannot be declined.')
+    return result.rows[0] as ItemRequest
+  }
+
+  async cancel(requestId: string, requesterId: string): Promise<ItemRequest> {
+    const result = await this.pool.query(
+      `UPDATE item_requests
+       SET status = 'CANCELED'
+       WHERE id = $1
+         AND requester_id = $2
+         AND status = 'PENDING'
+       RETURNING id, post_id, requester_id, status, created_at`,
+      [requestId, requesterId],
+    )
+    if (!result.rows[0]) {
+      throw new RuleViolationError('This request cannot be canceled.')
+    }
     return result.rows[0] as ItemRequest
   }
 }

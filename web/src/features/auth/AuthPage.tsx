@@ -4,6 +4,7 @@ import { Button } from '../../components/ui/Button'
 import { Input } from '../../components/ui/Input'
 import en from '../../i18n/en.json'
 import { apiClient } from '../../services/apiClient'
+import { LocationPrompt, type Coordinates } from '../../components/LocationPrompt'
 
 export function AuthPage() {
   const { mode = 'login' } = useParams()
@@ -11,6 +12,7 @@ export function AuthPage() {
   const navigate = useNavigate()
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [coordinates, setCoordinates] = useState<Coordinates | null>(null)
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -23,17 +25,24 @@ export function AuthPage() {
       ...(register ? { display_name: String(form.get('displayName')) } : {}),
     }
     try {
+      if (register && new TextEncoder().encode(String(form.get('password'))).length > 72) {
+        setError(en.auth.passwordTooLong)
+        setBusy(false)
+        return
+      }
       if (!register) {
         const result = await apiClient.post<{ token: string }>('/auth/login', body)
         sessionStorage.setItem('resomate.token', result.token)
       } else {
-        const position = await new Promise<GeolocationPosition>((resolve, reject) =>
-          navigator.geolocation.getCurrentPosition(resolve, reject),
-        )
+        if (!coordinates) {
+          setError(en.location.reason)
+          setBusy(false)
+          return
+        }
         const result = await apiClient.post<{ token: string }>('/auth/register', {
           ...body,
-          latitude: position.coords.latitude,
-          longitude: position.coords.longitude,
+          latitude: coordinates.latitude,
+          longitude: coordinates.longitude,
         })
         sessionStorage.setItem('resomate.token', result.token)
       }
@@ -54,6 +63,9 @@ export function AuthPage() {
         <Input name="email" type="email" label={en.auth.email} required />
         <Input name="password" type="password" label={en.auth.password} minLength={8} required />
         {register && <p>{en.auth.trust}</p>}
+        {register && (
+          <LocationPrompt onCoordinates={(value) => setCoordinates(value)} />
+        )}
         <Button type="submit" disabled={busy}>
           {busy ? 'Please wait...' : register ? en.auth.register : en.auth.login}
         </Button>

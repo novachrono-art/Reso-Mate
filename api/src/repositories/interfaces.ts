@@ -17,6 +17,7 @@ export interface PostRepository {
   create(input: { giver_id: string; title: string; description?: string; latitude: number; longitude: number }): Promise<Post>
   feed(input: { latitude: number; longitude: number; limit: number; offset: number }): Promise<Post[]>
   findById(id: string): Promise<Post | null>
+  complete(postId: string, ownerId: string): Promise<Post>
 }
 
 export interface RequestRepository {
@@ -26,6 +27,7 @@ export interface RequestRepository {
   findMine(requesterId: string): Promise<ItemRequest[]>
   accept(postId: string, requestId: string, giverId: string, requesterId: string): Promise<ChatRoom>
   decline(requestId: string, giverId: string): Promise<ItemRequest>
+  cancel(requestId: string, requesterId: string): Promise<ItemRequest>
 }
 
 export interface MessageRepository {

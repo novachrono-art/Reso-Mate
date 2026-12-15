@@ -5,6 +5,7 @@ import { Button } from '../../components/ui/Button'
 import { Input } from '../../components/ui/Input'
 import en from '../../i18n/en.json'
 import { apiClient } from '../../services/apiClient'
+import { mergeMessages } from './mergeMessages'
 
 interface Message {
   id: string
@@ -20,23 +21,38 @@ export function ChatPage() {
   const [error, setError] = useState('')
 
   useEffect(() => {
-    void apiClient.get<{ messages: Message[] }>(`/rooms/${roomId}/messages`)
-      .then((result) => setMessages(result.messages))
-      .catch((cause) => setError(cause instanceof Error ? cause.message : 'Chat unavailable.'))
-
     const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
     const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
-    if (!url || !anonKey) return
+    let supabase: ReturnType<typeof createClient> | null = null
+    let channel: ReturnType<ReturnType<typeof createClient>['channel']> | null = null
+    let historyLoaded = false
+    let buffered: Message[] = []
 
-    const supabase = createClient(url, anonKey)
-    const channel = supabase.channel(`room:${roomId}`).on('broadcast', { event: 'message' }, ({ payload }) => {
-      const message = payload as Message
-      setMessages((current) => current.some((item) => item.id === message.id)
-        ? current
-        : [...current, message])
-    }).subscribe()
+    if (url && anonKey) {
+      supabase = createClient(url, anonKey)
+      channel = supabase.channel(`room:${roomId}`).on('broadcast', { event: 'message' }, ({ payload }) => {
+        const message = payload as Message
+        if (!historyLoaded) {
+          buffered = mergeMessages(buffered, [message]) as Message[]
+        } else {
+          setMessages((current) => mergeMessages(current, [message]) as Message[])
+        }
+      }).subscribe()
+    }
 
-    return () => { void supabase.removeChannel(channel) }
+    void apiClient.get<{ messages: Message[] }>(`/rooms/${roomId}/messages`)
+      .then((result) => {
+        setMessages(mergeMessages(result.messages, buffered) as Message[])
+        historyLoaded = true
+      })
+      .catch((cause) => {
+        setError(cause instanceof Error ? cause.message : 'Chat unavailable.')
+        historyLoaded = true
+      })
+
+    return () => {
+      if (supabase && channel) void supabase.removeChannel(channel)
+    }
   }, [roomId])
 
   async function send(event: FormEvent<HTMLFormElement>) {
@@ -46,9 +62,7 @@ export function ChatPage() {
       const message = await apiClient.post<Message>(`/rooms/${roomId}/messages`, {
         body: String(form.get('body')),
       })
-      setMessages((current) => current.some((item) => item.id === message.id)
-        ? current
-        : [...current, message])
+      setMessages((current) => mergeMessages(current, [message]) as Message[])
       event.currentTarget.reset()
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Message not sent.')

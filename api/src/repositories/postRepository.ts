@@ -1,5 +1,6 @@
 import type { Pool } from 'pg'
 import type { Post } from '../domain/types.js'
+import { RuleViolationError } from '../domain/errors.js'
 import type { PostRepository } from './interfaces.js'
 
 export class PostgresPostRepository implements PostRepository {
@@ -50,5 +51,18 @@ export class PostgresPostRepository implements PostRepository {
       [id],
     )
     return (result.rows[0] as Post) ?? null
+  }
+
+  async complete(postId: string, ownerId: string): Promise<Post> {
+    const result = await this.pool.query(
+      `UPDATE posts SET status = 'COMPLETED'
+       WHERE id = $1 AND giver_id = $2 AND status = 'PENDING'
+       RETURNING id, giver_id, type, title, description, status, created_at`,
+      [postId, ownerId],
+    )
+    if (!result.rows[0]) {
+      throw new RuleViolationError('This post cannot be completed.')
+    }
+    return result.rows[0] as Post
   }
 }

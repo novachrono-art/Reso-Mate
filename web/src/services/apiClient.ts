@@ -12,6 +12,18 @@ export class ApiError extends Error {
   }
 }
 
+export function currentUserId(): string | null {
+  const token = sessionStorage.getItem('resomate.token')
+  if (!token) return null
+  try {
+    const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
+    const decoded = JSON.parse(atob(payload)) as { sub?: string }
+    return decoded.sub ?? null
+  } catch {
+    return null
+  }
+}
+
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const token = sessionStorage.getItem('resomate.token')
   const headers = new Headers(options.headers)
