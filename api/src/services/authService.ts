@@ -32,6 +32,9 @@ export class AuthService {
   }
 
   private sign(userId: string): string {
-    return jwt.sign({ sub: userId }, env.JWT_SECRET, { algorithm: 'HS256', expiresIn: '1h' })
+    return jwt.sign({ sub: userId }, env.JWT_SECRET, {
+      algorithm: 'HS256',
+      expiresIn: env.JWT_EXPIRES_IN as jwt.SignOptions['expiresIn'],
+    })
   }
 }

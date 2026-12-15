@@ -199,7 +199,7 @@ Each phase should record what was done, why it was done, why it was needed, the 
 | 3 | Skeleton, database migration, health endpoint, base UI, and early deployment | Complete locally - external deployment pending | Establish a runnable full-stack baseline and fix CORS before feature work. |
 | 4 | Register/login, posts, feed, requests, and chat feature loop | Complete locally - live integration pending | Complete the requested MVP workflow in clean layered slices. |
 | 5 | Error hardening, privacy, constraints, accessibility, and documentation | In progress - live/manual checks pending | Ensure the MVP fails safely and remains usable and private. |
-| 6 | Chat, realtime delivery, and frontend workflow | Pending | Complete the MVP user journey and pickup coordination. |
+| 6 | Demo, explanation, future-step boundary, and final handoff | In progress - deployed URLs pending | Demonstrate and explain the bounded MVP with no undocumented scope. |
 | 7 | Testing and accessibility | Pending | Catch broken rules, API regressions, and major WCAG issues before release. |
 | 8 | Deployment and smoke verification | Pending | Deliver a working public MVP and verify the deployed flow. |
 
@@ -412,6 +412,54 @@ Each phase should record what was done, why it was done, why it was needed, the 
 - **Trade-offs:** Automated axe catches common violations but does not replace keyboard or visual review. Lighthouse and 200% zoom evidence must be collected in a real browser after deployment.
 - **Verification:** API build passes, API tests pass 8/8, frontend build passes, frontend axe test passes 1/1. Live constraint SQL and DB-outage deployment smoke checks are not yet executed.
 - **Next phase:** Run live constraint tests and browser accessibility checks, complete the external Phase 3 deployment, then proceed to final deployment/smoke verification.
+
+### Phase 6: Demo and Explain
+
+- **Status:** In progress
+- **Time box:** 85-90 minutes
+- **Why we did this phase:** To prepare a concrete two-browser demonstration, explain major decisions and trade-offs, separate MVP scope from future work, and define the final handoff evidence.
+- **Why it was needed:** A working build should be demonstrated and explained without implying that deployment, Realtime, database migration, or browser accessibility has been verified where credentials and a browser environment are unavailable.
+- **What we changed:** Added a filled demo script, decision rationale, future-step boundary, accessibility checklist, final Supabase migration file, and Vercel SPA routing configuration. Updated environment placeholders and README deployment URLs.
+- **Blocking questions:** Public Vercel and Render URLs, real Supabase credentials and migration execution, Realtime configuration, and access to two browser profiles are required for the live demonstration.
+
+#### Phase checklist
+
+- [x] MVP scope restated and limited to GIVE -> request -> accept -> chat.
+- [x] Demo script written for post, feed, request, accept, live chat, privacy, and keyboard-only flow.
+- [x] HLD and LLD decisions documented with trade-offs.
+- [x] Future features explicitly moved outside the MVP.
+- [x] Accessibility checklist created with automated and manual entries.
+- [x] Supabase migration file created.
+- [x] Vercel SPA route configuration created.
+- [ ] Deployed two-browser demo - blocked on deployment credentials.
+- [ ] Live keyboard-only run - blocked on deployed browser.
+- [ ] Lighthouse score >= 90 - blocked on deployed browser.
+
+#### Files created or changed
+
+- `docs/demo-script.md`
+- `docs/decisions.md`
+- `docs/accessibility-checklist.md`
+- `supabase/migrations/001_initial.sql`
+- `web/vercel.json`
+- `.env.example`
+- `api/src/config/env.ts`
+- `api/src/services/authService.ts`
+- `README.md`
+- `PROJECT_DOCUMENTATION.md`
+
+#### Future steps excluded
+
+Image upload, map view, Hindi translations, completion counters, ratings, notifications, LOAN return tracking, moderation/report tools, refresh tokens, Supabase RLS with minted JWTs, AI listing helper, PWA/offline support, caching, and dedicated Realtime scaling remain future work unless measured need or explicit scope change requires them.
+
+#### Design note
+
+The final flow keeps the modular-monolith HLD and service/repository LLD boundaries intact. The strict MVP and future boundary avoid adding features that would consume the 90-minute budget or weaken location/privacy controls.
+
+- **Result:** The project has a complete demo script, final design explanation, future-step boundary, migration file, SPA deployment configuration, and honest pending deployment evidence.
+- **Trade-offs:** The live demonstration is deferred rather than fabricated. Vercel/Render Supabase integration may still reveal deployment or CORS issues even though local builds pass.
+- **Verification:** API build/test and frontend build/test pass locally. Public URL, live migration, Lighthouse, 320px/zoom, and two-browser delivery remain manual.
+- **Next phase:** A deployment operator should apply the Supabase migration, configure Render and Vercel from placeholder environment variables, verify health/CORS, then fill the live URLs and final accessibility evidence.
 
 ### Phase entry template
 

@@ -47,6 +47,7 @@ Set `VITE_API_URL`, `VITE_SUPABASE_URL`, and `VITE_SUPABASE_ANON_KEY` in `.env.l
 |---|---|---|
 | `DATABASE_URL` | API | PostgreSQL/Supabase connection string |
 | `JWT_SECRET` | API | HS256 signing secret; at least 32 characters |
+| `JWT_EXPIRES_IN` | API | JWT lifetime, default `1h` |
 | `CORS_ORIGIN` | API | Exact Vercel origin, for example `https://resomate.vercel.app` |
 | `SUPABASE_URL` | API | Supabase project URL for Broadcast |
 | `SUPABASE_SERVICE_ROLE_KEY` | API | Server-only Realtime key; never expose to the browser |
@@ -56,6 +57,12 @@ Set `VITE_API_URL`, `VITE_SUPABASE_URL`, and `VITE_SUPABASE_ANON_KEY` in `.env.l
 | `VITE_SUPABASE_ANON_KEY` | Web | Browser anon key only |
 
 Keep real secrets out of Git. Commit only `.env.example`.
+
+## Deployed URLs
+
+- Web: _Pending Vercel deployment_
+- API: _Pending Render deployment_
+- Health: _Pending deployed API health URL_
 
 ## Tests
 
