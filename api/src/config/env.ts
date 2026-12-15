@@ -1,3 +1,4 @@
+import 'dotenv/config'
 import { z } from 'zod'
 
 const envSchema = z.object({
@@ -7,7 +8,7 @@ const envSchema = z.object({
   JWT_EXPIRES_IN: z.string().default('1h'),
   CORS_ORIGIN: z.string().min(1),
   SUPABASE_URL: z.string().url().optional(),
-  SUPABASE_SERVICE_ROLE_KEY: z.string().optional(),
+  SUPABASE_ANON_KEY: z.string().optional(),
 })
 
 export const env = envSchema.parse(process.env)

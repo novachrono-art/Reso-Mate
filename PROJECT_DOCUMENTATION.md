@@ -164,7 +164,7 @@ Browser SPA -> API layer -> SERVICE layer -> REPOSITORY interface
 
 - Store secrets only in environment variables.
 - Commit only `.env.example`; never commit real secrets.
-- The service-role key exists only on the API server, never in the frontend.
+- Use `SUPABASE_ANON_KEY` for the MVP Broadcast configuration in both API and browser environments.
 - Use parameterized SQL.
 - Enable helmet.
 - Restrict CORS to the Vercel origin through environment configuration.
@@ -420,6 +420,7 @@ Each phase should record what was done, why it was done, why it was needed, the 
 - **Why we did this phase:** To prepare a concrete two-browser demonstration, explain major decisions and trade-offs, separate MVP scope from future work, and define the final handoff evidence.
 - **Why it was needed:** A working build should be demonstrated and explained without implying that deployment, Realtime, database migration, or browser accessibility has been verified where credentials and a browser environment are unavailable.
 - **What we changed:** Added a filled demo script, decision rationale, future-step boundary, accessibility checklist, final Supabase migration file, and Vercel SPA routing configuration. Updated environment placeholders and README deployment URLs.
+- **Environment alignment:** API environment now supports `SUPABASE_ANON_KEY`; `JWT_EXPIRES_IN` is configurable; the PostgreSQL pool accepts Supabase host/pooled SSL connections. Added separate `api/.env.example` and `web/.env.example` files matching the supplied backend and frontend environment layouts.
 - **Blocking questions:** Public Vercel and Render URLs, real Supabase credentials and migration execution, Realtime configuration, and access to two browser profiles are required for the live demonstration.
 
 #### Phase checklist

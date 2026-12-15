@@ -15,11 +15,11 @@ Reso-Mate is a free local GIVE-item exchange MVP. One member signs up, posts an 
 ```powershell
 cd api
 npm install
-Copy-Item ..\.env.example ..\.env
+Copy-Item .env.example .env
 npm run dev
 ```
 
-Set `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN`, `SUPABASE_URL`, and `SUPABASE_SERVICE_ROLE_KEY`.
+Set `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN`, `SUPABASE_URL`, and `SUPABASE_ANON_KEY`.
 Use `JWT_SECRET` with at least 32 characters.
 
 Apply the database migration:
@@ -36,6 +36,7 @@ The API runs at `http://localhost:4000`. `GET /health` uses `SELECT 1` and retur
 ```powershell
 cd web
 npm install
+Copy-Item .env.example .env.local
 npm run dev
 ```
 
@@ -50,7 +51,7 @@ Set `VITE_API_URL`, `VITE_SUPABASE_URL`, and `VITE_SUPABASE_ANON_KEY` in `.env.l
 | `JWT_EXPIRES_IN` | API | JWT lifetime, default `1h` |
 | `CORS_ORIGIN` | API | Exact Vercel origin, for example `https://resomate.vercel.app` |
 | `SUPABASE_URL` | API | Supabase project URL for Broadcast |
-| `SUPABASE_SERVICE_ROLE_KEY` | API | Server-only Realtime key; never expose to the browser |
+| `SUPABASE_ANON_KEY` | API | Publishable/anon Realtime key; Browser key is not a secret |
 | `PORT` | API | Listening port; Render usually supplies this |
 | `VITE_API_URL` | Web | Render API URL |
 | `VITE_SUPABASE_URL` | Web | Supabase project URL |
@@ -101,7 +102,7 @@ Manual release checks:
 1. Create a Web Service from `api/`.
 2. Set build command `npm install && npm run build`.
 3. Set start command `npm start`.
-4. Add `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN`, `SUPABASE_URL`, and `SUPABASE_SERVICE_ROLE_KEY`.
+4. Add `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN`, `SUPABASE_URL`, and `SUPABASE_ANON_KEY`.
 5. Confirm the deployed `GET /health` returns `200`.
 
 ### Vercel

@@ -18,8 +18,8 @@ const requests = new PostgresRequestRepository(pool)
 const messages = new PostgresMessageRepository(pool)
 
 let broadcaster: ChatBroadcaster = new InMemoryChatBroadcaster()
-if (env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY) {
-  const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY)
+if (env.SUPABASE_URL && env.SUPABASE_ANON_KEY) {
+  const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_ANON_KEY)
   broadcaster = new SupabaseChatBroadcaster(async (roomId, message) => {
     const channel = supabase.channel(`room:${roomId}`)
     await new Promise<void>((resolve, reject) => {

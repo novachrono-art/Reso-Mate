@@ -3,5 +3,7 @@ import { env } from '../config/env.js'
 
 export const pool = new Pool({
   connectionString: env.DATABASE_URL,
-  ssl: env.DATABASE_URL.includes('localhost') ? false : { rejectUnauthorized: false },
+  ssl: /localhost|127\.0\.0\.1/.test(env.DATABASE_URL)
+    ? false
+    : { rejectUnauthorized: false },
 })
