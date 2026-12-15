@@ -7,7 +7,7 @@ You are a senior full-stack engineer, UX-minded front-end lead, and technical me
 ### Context
 
 - **Project name:** Reso-Mate
-- **One-line description:** A free peer-to-peer website where neighbours GIVE, ASK for, or LOAN items within their local area. No money involved.
+- **One-line description:** A free peer-to-peer website where neighbours GIVE, ASK for, or LOAN items within their local area. Ordinary exchange is free; late-fee charges are a separate optional paid scope documented in the [Late fees ADR](</C:/Users/tilak/Downloads/Reso-Mate/docs/decisions.md>).
 - **Users / roles:** member (one role only for the MVP)
 - **MVP workflow (ONE only):** A member signs up, posts a GIVE item, a nearby member requests it, the giver accepts, and both chat in real time to arrange pickup.
 
@@ -20,6 +20,7 @@ You are a senior full-stack engineer, UX-minded front-end lead, and technical me
 - **Realtime chat:** Supabase Realtime (Broadcast); messages saved via `POST /messages`
 - **Tests:** Vitest + supertest (API), jest-axe (one UI check)
 - **Deployment:** web on Vercel, API on Render (free tier), DB on Supabase
+- **Payments:** Stripe (Phase B only; card UI and real adapter are not started yet)
 - **Total time budget:** 90 minutes (build AND deploy)
 - **Other constraints:** 100% free tier, solo developer, English UI only (i18n-ready)
 
@@ -202,6 +203,7 @@ Each phase should record what was done, why it was done, why it was needed, the 
 | 6 | Demo, explanation, future-step boundary, and final handoff | In progress - deployed URLs pending | Demonstrate and explain the bounded MVP with no undocumented scope. |
 | 7 | Testing and accessibility | In progress - manual browser checks pending | Catch broken rules, API regressions, and major accessibility issues before release. |
 | 8 | Deployment and smoke verification | Pending | Deliver a working public MVP and verify the deployed flow. |
+| 9 | Late-fee scope Phase A | Complete locally - database and live payment checks pending | Implement capped late-fee policy and in-memory charge/waive slice without starting card UI or Stripe adapter. |
 
 ### Phase 1: Understand
 
@@ -510,6 +512,17 @@ The final flow keeps the modular-monolith HLD and service/repository LLD boundar
 - **Status:** Pending
 - **Why this phase is needed:** To verify the public SPA, API, database, CORS, cold-start, and live chat in the actual hosting environments.
 - **What remains:** Apply the migration, configure Render and Vercel, set CORS, verify `/health`, complete the two-browser run, and fill deployed URLs and evidence.
+
+### Phase 9: Late Fees - Phase A
+
+- **Status:** Complete locally - database and live payment checks pending
+- **Why we did this phase:** To add capped late-fee policy and a testable charge/waive workflow without starting card collection or a live Stripe adapter.
+- **Why it was needed:** The repository had no loan lifecycle, but loan late-fee work requires handover, due dates, lender/borrower links, and a snapshot before charging.
+- **What we changed:** Added `supabase/migrations/002_late_fees.sql`, `api/src/domain/lateFeePolicy.ts`, the payment gateway port and in-memory adapter, loan repository/service, handover/charge/waive routes, policy and service tests, and late-fee API/evidence documentation.
+- **Result:** The Phase A policy and in-memory slice build and test locally. Stripe card collection, real adapter, and browser payment UI remain pending owner confirmation.
+- **Trade-offs:** The in-memory gateway replaces Stripe for tests. The 30-day window and snapshot behavior are server-side and exact card settlement remains deferred.
+- **Verification:** API build passes and 41 tests pass. Frontend build and 4 tests pass. Database constraints and live payment calls are NOT RUN because `DATABASE_URL` and real Stripe are unavailable.
+- **Next phase:** Owner confirmation of Stripe/RBI decisions, then start Phase B with real adapter and billing UI.
 
 ### Phase entry template
 

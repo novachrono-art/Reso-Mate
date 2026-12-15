@@ -43,13 +43,19 @@ export function PostDetailPage() {
   if (!post) return null
 
   return (
-    <main id="main-content" style={{ maxWidth: '32rem', margin: '0 auto', padding: '2rem 1rem' }}>
-      <h1>{post.title}</h1>
-      {post.description && <p>{post.description}</p>}
-      <p>{en.posts.status}: {post.status}</p>
-      {post.status === 'AVAILABLE' && <Button type="button" onClick={requestPost}>{en.posts.request}</Button>}
+    <main id="main-content" className="page">
+      <section className="soft-card detail-card">
+        <div className="post-card-top">
+          <span className="post-badge">{en.posts.give}</span>
+          <span className="status-pill">{post.status}</span>
+        </div>
+        <h1>{post.title}</h1>
+        {post.description && <p className="detail-description">{post.description}</p>}
+        <div className="detail-divider" />
+        {post.status === 'AVAILABLE' && <Button type="button" onClick={requestPost}>{en.posts.request}</Button>}
       {post.status === 'PENDING' && post.giver_id === currentUserId() &&
         <Button type="button" onClick={() => setConfirmComplete(true)}>{en.posts.complete}</Button>}
+      </section>
       <Dialog
         open={confirmComplete}
         title={en.posts.confirmComplete}

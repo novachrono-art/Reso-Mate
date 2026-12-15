@@ -70,16 +70,24 @@ export function ChatPage() {
   }
 
   return (
-    <main id="main-content" style={{ maxWidth: '42rem', margin: '0 auto', padding: '2rem 1rem' }}>
-      <h1>{en.chat.title}</h1>
+    <main id="main-content" className="page chat-page">
+      <section className="chat-shell soft-card">
+      <header className="chat-header">
+        <div>
+          <span className="eyebrow">{en.chat.eyebrow}</span>
+          <h1>{en.chat.title}</h1>
+        </div>
+        <span className="live-dot"><span aria-hidden="true"></span> {en.chat.live}</span>
+      </header>
       {error && <p role="alert">{error}</p>}
-      <div aria-live="polite" aria-relevant="additions" style={{ display: 'grid', gap: '0.75rem' }}>
-        {messages.map((message) => <p key={message.id}>{message.body}</p>)}
+      <div className="message-list" aria-live="polite" aria-relevant="additions">
+        {messages.map((message) => <div className="message-bubble" key={message.id}>{message.body}</div>)}
       </div>
-      <form onSubmit={send} style={{ display: 'grid', gap: '1rem', marginTop: '1rem' }}>
+      <form className="chat-form" onSubmit={send}>
         <Input name="body" label={en.chat.message} maxLength={2000} required />
         <Button type="submit">{en.chat.send}</Button>
       </form>
+      </section>
     </main>
   )
 }

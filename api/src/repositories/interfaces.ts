@@ -1,4 +1,4 @@
-import type { ChatRoom, ItemRequest, Message, Post, PublicUser } from '../domain/types.js'
+import type { ChatRoom, ItemRequest, Loan, Message, Post, PublicUser } from '../domain/types.js'
 
 export interface UserRepository {
   findByEmail(email: string): Promise<(PublicUser & { password_hash: string }) | null>
@@ -34,4 +34,20 @@ export interface MessageRepository {
   findRoom(roomId: string, userId: string): Promise<ChatRoom | null>
   history(roomId: string): Promise<Message[]>
   create(roomId: string, senderId: string, body: string): Promise<Message>
+}
+
+export interface LoanRepository {
+  create(input: {
+    postId: string
+    requestId: string
+    lenderId: string
+    borrowerId: string
+  }): Promise<Loan>
+  findById(id: string): Promise<Loan | null>
+  handover(id: string, lenderId: string, dueAt: Date): Promise<Loan>
+  claim(id: string, lenderId: string, amountCents: number): Promise<Loan | 'ZERO_ROWS'>
+  markCharged(id: string, chargeId: string): Promise<Loan>
+  markFailed(id: string, failureCode: string): Promise<Loan>
+  leaveCharging(id: string): Promise<void>
+  waive(id: string, lenderId: string): Promise<Loan>
 }

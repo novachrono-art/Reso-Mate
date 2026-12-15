@@ -12,6 +12,9 @@
 | PATCH | `/requests/:requestId` | Bearer JWT | `200 { request, room? }` | `400` invalid input; `401` unauthenticated; `404` request absent or not owner; `409` already handled; `422` illegal transition |
 | POST | `/requests/:id/cancel` | Bearer JWT | `200 { request }` | `400` invalid UUID; `401` unauthenticated; `404` requester mismatch; `422` non-PENDING |
 | POST | `/posts/:id/complete` | Bearer JWT | `200 { post }` | `400` invalid UUID; `401` unauthenticated; `404` owner mismatch; `422` non-PENDING |
+| POST | `/loans/:id/handover` | Bearer JWT | `200 { loan }` | `400` invalid input/UUID; `401` unauthenticated; `404` lender mismatch; `422` invalid period or duplicate handover |
+| POST | `/loans/:id/late-fee/charge` | Bearer JWT | `200 { amountCents }` | `401` unauthenticated; `404` lender mismatch; `409` fresh claim; `422` policy/waive/card issue; `503` payment unavailable |
+| POST | `/loans/:id/late-fee/waive` | Bearer JWT | `200 { loan }` | `401` unauthenticated; `404` lender mismatch; `422` already charged or other invalid state |
 | GET | `/requests/incoming` | Bearer JWT | `200 { requests }` | `401` unauthenticated |
 | GET | `/requests/mine` | Bearer JWT | `200 { requests }` | `401` unauthenticated |
 | GET | `/rooms/:roomId/messages` | Bearer JWT | `200 { messages }` | `401` unauthenticated; `404` room unavailable or non-participant |

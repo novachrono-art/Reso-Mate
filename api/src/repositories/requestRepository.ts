@@ -96,6 +96,14 @@ export class PostgresRequestRepository implements RequestRepository {
          RETURNING id, post_id, request_id, participant_one_id, participant_two_id, created_at`,
         [postId, requestId, giverId, requesterId],
       )
+      await client.query(
+        `INSERT INTO loans (post_id, request_id, lender_id, borrower_id)
+         SELECT p.id, $2, $3, $4
+         FROM posts p
+         WHERE p.id = $1 AND p.type = 'LOAN'
+         ON CONFLICT (post_id) DO NOTHING`,
+        [postId, requestId, giverId, requesterId],
+      )
       await client.query('COMMIT')
       return room.rows[0] as ChatRoom
     } catch (error) {

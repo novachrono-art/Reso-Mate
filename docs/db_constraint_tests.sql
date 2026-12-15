@@ -10,6 +10,7 @@ DECLARE
   post_id uuid;
   request_id uuid;
   room_id uuid;
+  loan_id uuid;
   rejected boolean;
 BEGIN
   rejected := false;
@@ -57,6 +58,10 @@ BEGIN
   VALUES (post_id, request_id, giver_id, requester_id)
   RETURNING id INTO room_id;
 
+  INSERT INTO loans (post_id, request_id, lender_id, borrower_id)
+  VALUES (post_id, request_id, giver_id, requester_id)
+  RETURNING id INTO loan_id;
+
   rejected := false;
   BEGIN
     INSERT INTO chat_rooms (post_id, request_id, participant_one_id, participant_two_id)
@@ -98,6 +103,47 @@ BEGIN
     rejected := true;
   END;
   IF rejected IS DISTINCT FROM true THEN RAISE EXCEPTION 'Post enum did not reject bad row'; END;
+
+  rejected := false;
+  BEGIN
+    UPDATE posts SET daily_late_fee_cents=100001
+    WHERE id=post_id;
+    RAISE EXCEPTION 'DAILY_FEE_CEILING_CHECK_FAILED';
+  EXCEPTION WHEN check_violation THEN
+    rejected := true;
+  END;
+  IF rejected IS DISTINCT FROM true THEN RAISE EXCEPTION 'Daily fee ceiling did not reject bad row'; END;
+
+  rejected := false;
+  BEGIN
+    UPDATE posts SET daily_late_fee_cents=500,
+                    replacement_value_cents=NULL
+    WHERE id=post_id;
+    RAISE EXCEPTION 'FEE_REPLACEMENT_CHECK_FAILED';
+  EXCEPTION WHEN check_violation THEN
+    rejected := true;
+  END;
+  IF rejected IS DISTINCT FROM true THEN RAISE EXCEPTION 'Fee/replacement check did not reject bad row'; END;
+
+  rejected := false;
+  BEGIN
+    UPDATE posts SET max_late_fee_days=15
+    WHERE id=post_id;
+    RAISE EXCEPTION 'MAX_LATE_DAYS_CHECK_FAILED';
+  EXCEPTION WHEN check_violation THEN
+    rejected := true;
+  END;
+  IF rejected IS DISTINCT FROM true THEN RAISE EXCEPTION 'Max late days did not reject bad row'; END;
+
+  rejected := false;
+  BEGIN
+    UPDATE loans SET lender_waived_fee=true, fine_status='CHARGED'
+    WHERE id=loan_id;
+    RAISE EXCEPTION 'WAIVED_CHARGED_CHECK_FAILED';
+  EXCEPTION WHEN check_violation THEN
+    rejected := true;
+  END;
+  IF rejected IS DISTINCT FROM true THEN RAISE EXCEPTION 'Waived/charged check did not reject bad row'; END;
 
   RAISE NOTICE 'Constraint assertions passed';
 END $$;

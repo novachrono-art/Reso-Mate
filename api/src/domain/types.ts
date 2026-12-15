@@ -44,3 +44,29 @@ export interface Message {
   body: string
   created_at: string
 }
+
+export interface Loan {
+  id: string
+  post_id: string
+  request_id: string
+  lender_id: string
+  borrower_id: string
+  handed_over_at: string | null
+  due_at: string | null
+  returned_at: string | null
+  loan_status: 'ACTIVE' | 'RETURNED'
+  fine_status: 'NONE' | 'CHARGING' | 'CHARGED' | 'FAILED'
+  fine_attempts: number
+  fine_accrued_cents: number | null
+  fine_charge_id: string | null
+  fine_claimed_at: string | null
+  fine_charged_at: string | null
+  fine_failure_code: string | null
+  lender_waived_fee: boolean
+  consent_at: string | null
+  consent_daily_fee_cents: number | null
+  consent_max_fee_cents: number | null
+  consent_max_late_days: number | null
+  borrower_billing_customer_token: string | null
+  borrower_payment_method_id: string | null
+}

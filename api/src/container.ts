@@ -11,11 +11,16 @@ import { PostService } from './services/postService.js'
 import { RequestService } from './services/requestService.js'
 import { ChatService, InMemoryChatBroadcaster, SupabaseChatBroadcaster } from './services/chatService.js'
 import type { ChatBroadcaster } from './services/chatService.js'
+import { PostgresLoanRepository } from './repositories/loanRepository.js'
+import { LateFeeService } from './services/lateFeeService.js'
+import { InMemoryPaymentGateway } from './services/adapters/InMemoryPaymentGateway.js'
 
 const users = new PostgresUserRepository(pool)
 const posts = new PostgresPostRepository(pool)
 const requests = new PostgresRequestRepository(pool)
 const messages = new PostgresMessageRepository(pool)
+const loans = new PostgresLoanRepository(pool)
+const payments = new InMemoryPaymentGateway()
 
 let broadcaster: ChatBroadcaster = new InMemoryChatBroadcaster()
 if (env.SUPABASE_URL && env.SUPABASE_ANON_KEY) {
@@ -40,4 +45,5 @@ export const container = {
   posts: new PostService(posts, users, new RandomLocationFuzzer()),
   requests: new RequestService(requests, posts),
   chat: new ChatService(messages, broadcaster),
+  lateFees: new LateFeeService(loans, payments),
 }

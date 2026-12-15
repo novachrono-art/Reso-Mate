@@ -97,4 +97,12 @@ describe('API skeleton', () => {
     expect(response.status).toBe(401)
     expect(response.body.error).toBe('Email or password is incorrect')
   })
+
+  it('validates loan route UUID parameters', async () => {
+    const token = jwt.sign({ sub: '11111111-1111-4111-8111-111111111111' }, 'test-secret-that-is-at-least-32-characters')
+    const response = await request(app)
+      .post('/loans/not-a-uuid/late-fee/charge')
+      .set('Authorization', `Bearer ${token}`)
+    expect(response.status).toBe(400)
+  })
 })

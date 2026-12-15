@@ -19,6 +19,7 @@
     "passwordTooLong": "Password must be 72 bytes or fewer."
   },
   "posts": {
+    "give": "GIVE",
     "feed": "Nearby gifts",
     "create": "Create GIVE post",
     "publish": "Publish post",
@@ -45,14 +46,28 @@
     "createAccount": "Create an account",
     "logIn": "Log in",
     "waking": "Waking up the server...",
-    "requestFailed": "The server could not complete the request."
+    "requestFailed": "The server could not complete the request.",
+    "discover": "Discover",
+    "newPost": "New post",
+    "requests": "Requests",
+    "chat": "Chat",
+    "profile": "Profile",
+    "welcomeBack": "Welcome back",
+    "localGiving": "Share more. Waste less.",
+    "browseNearby": "Browse nearby",
+    "howItWorks": "How it works",
+    "stepPost": "Post an item",
+    "stepRequest": "Find a match",
+    "stepChat": "Arrange pickup"
   },
   "chat": {
     "send": "Send",
     "message": "Message",
     "title": "Chat",
     "unavailable": "Chat unavailable.",
-    "sendFailed": "Message not sent."
+    "sendFailed": "Message not sent.",
+    "eyebrow": "Reso-Mate chat",
+    "live": "Live"
   },
   "location": {
     "reason": "We use your location to show gifts within about 5 km. Your exact address is never shown.",
@@ -76,5 +91,21 @@
     "openChat": "Open chat",
     "unavailable": "Requests unavailable.",
     "updateFailed": "Request update failed."
+  },
+  "lateFees": {
+    "noFeeTerms": "The late-fee terms are not available.",
+    "notHandedOver": "The item has not been handed over.",
+    "inGrace": "The fee is still in the 24-hour grace period.",
+    "alreadyWaived": "The late fee has already been waived.",
+    "alreadyCharged": "The late fee has already been charged.",
+    "noCard": "The borrower has no card saved. Ask them to add a card.",
+    "noConsent": "The borrower has not agreed to the late-fee terms.",
+    "windowClosed": "The 30-day charge window has closed.",
+    "zeroAmount": "No late fee is due.",
+    "declined": "The borrower's card was declined. Ask them to update their card.",
+    "authRequired": "The borrower must approve this card payment.",
+    "unavailable": "Payment service unavailable. Try again in a few minutes.",
+    "waived": "Late fee waived by the owner.",
+    "charged": "Late fee of ₹{amount} charged."
   }
 }

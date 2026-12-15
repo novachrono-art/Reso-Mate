@@ -51,23 +51,28 @@ export function RequestsPage() {
   }
 
   return (
-    <main id="main-content" style={{ maxWidth: '42rem', margin: '0 auto', padding: '2rem 1rem' }}>
+    <main id="main-content" className="page requests-page">
       <h1>{en.requests.title}</h1>
       {error && <p role="alert">{error}</p>}
+      <div className="request-columns">
+      <section className="soft-card request-section">
       <h2>{en.requests.incoming}</h2>
       {incoming.map((item) => (
-        <div key={item.id} style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem' }}>
-          <span>{item.status}</span>
+        <div className="request-row" key={item.id}>
+          <span className="status-pill">{item.status}</span>
           {item.status === 'PENDING' && <>
             <Button type="button" onClick={() => decide(item.id, 'ACCEPT')}>{en.posts.accept}</Button>
             <Button type="button" onClick={() => decide(item.id, 'DECLINE')}>{en.posts.decline}</Button>
           </>}
         </div>
       ))}
+      {incoming.length === 0 && <p className="muted">{en.requests.unavailable}</p>}
+      </section>
+      <section className="soft-card request-section">
       <h2>{en.requests.mine}</h2>
       {mine.map((item) => (
-        <div key={item.id} style={{ marginBottom: '1rem' }}>
-          <span>{item.status}</span>
+        <div className="request-row" key={item.id}>
+          <span className="status-pill">{item.status}</span>
           {item.status === 'ACCEPTED' && item.room_id &&
             <Button type="button" onClick={() => navigate(`/chat/${item.room_id}`)}>{en.requests.openChat}</Button>}
           {item.status === 'PENDING' &&
@@ -76,6 +81,8 @@ export function RequestsPage() {
             </Button>}
         </div>
       ))}
+      </section>
+      </div>
       <Dialog
         open={cancelId !== null}
         title={en.requests.confirmCancel}

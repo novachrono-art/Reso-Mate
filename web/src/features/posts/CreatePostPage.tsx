@@ -24,15 +24,18 @@ export function CreatePostPage() {
   }
 
   return (
-    <main id="main-content" style={{ maxWidth: '32rem', margin: '0 auto', padding: '2rem 1rem' }}>
-      <h1>{en.posts.create}</h1>
-      {error && <p role="alert">{error}</p>}
-      <form onSubmit={submit} style={{ display: 'grid', gap: '1rem' }}>
+    <main id="main-content" className="page form-page">
+      <section className="soft-card form-card">
+        <span className="eyebrow">{en.common.newPost}</span>
+        <h1>{en.posts.create}</h1>
+        {error && <p role="alert">{error}</p>}
+        <form className="soft-form" onSubmit={submit}>
         <Input name="title" label={en.posts.title} minLength={3} maxLength={150} required />
         <Input name="description" label={en.posts.description} maxLength={2000} />
         <p>{en.auth.trust}</p>
         <Button type="submit">{en.posts.publish}</Button>
-      </form>
+        </form>
+      </section>
     </main>
   )
 }

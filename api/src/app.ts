@@ -28,6 +28,13 @@ function param(request: AuthedRequest, name: string): string {
   return Array.isArray(value) ? value[0] : value
 }
 
+function publicLoan(loan: Record<string, unknown>) {
+  const result = { ...loan }
+  delete result.borrower_billing_customer_token
+  delete result.borrower_payment_method_id
+  return result
+}
+
 function asyncRoute(handler: (request: AuthedRequest, response: Response) => Promise<unknown>) {
   return (request: AuthedRequest, response: Response, next: NextFunction) => {
     Promise.resolve(handler(request, response)).catch(next)
@@ -139,6 +146,32 @@ export function createApp() {
     const params = z.object({ id: z.string().uuid() }).parse(request.params)
     if (!request.userId) throw new AppError(401, 'UNAUTHORIZED', 'Authentication required')
     response.status(200).json(await container.posts.complete(params.id, request.userId))
+  }))
+
+  app.post('/loans/:id/handover', authMiddleware, asyncRoute(async (request, response) => {
+    const params = z.object({ id: z.string().uuid() }).parse(request.params)
+    const input = z.object({ loanPeriodDays: z.number().int().min(1).max(7).default(3) })
+      .parse(request.body)
+    if (!request.userId) throw new AppError(401, 'UNAUTHORIZED', 'Authentication required')
+    const loan = await container.lateFees.handover(
+      params.id,
+      request.userId,
+      input.loanPeriodDays,
+    )
+    response.status(200).json(publicLoan(loan as unknown as Record<string, unknown>))
+  }))
+
+  app.post('/loans/:id/late-fee/charge', authMiddleware, asyncRoute(async (request, response) => {
+    const params = z.object({ id: z.string().uuid() }).parse(request.params)
+    if (!request.userId) throw new AppError(401, 'UNAUTHORIZED', 'Authentication required')
+    response.status(200).json(await container.lateFees.charge(params.id, request.userId))
+  }))
+
+  app.post('/loans/:id/late-fee/waive', authMiddleware, asyncRoute(async (request, response) => {
+    const params = z.object({ id: z.string().uuid() }).parse(request.params)
+    if (!request.userId) throw new AppError(401, 'UNAUTHORIZED', 'Authentication required')
+    const loan = await container.lateFees.waive(params.id, request.userId)
+    response.status(200).json(publicLoan(loan as unknown as Record<string, unknown>))
   }))
 
   app.get('/requests/incoming', authMiddleware, asyncRoute(async (request, response) => {

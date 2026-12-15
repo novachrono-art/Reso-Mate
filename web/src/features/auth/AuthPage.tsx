@@ -55,10 +55,12 @@ export function AuthPage() {
   }
 
   return (
-    <main id="main-content" style={{ maxWidth: '28rem', margin: '0 auto', padding: '2rem 1rem' }}>
-      <h1>{register ? en.auth.register : en.auth.login}</h1>
+    <main id="main-content" className="auth-page">
+      <section className="auth-card soft-card">
+        <span className="eyebrow">{en.appName}</span>
+        <h1>{register ? en.auth.register : en.auth.login}</h1>
       {error && <p role="alert" style={{ color: '#b42318' }}>{error}</p>}
-      <form onSubmit={submit} style={{ display: 'grid', gap: '1rem' }}>
+      <form className="soft-form" onSubmit={submit}>
         {register && <Input name="displayName" label={en.auth.displayName} required />}
         <Input name="email" type="email" label={en.auth.email} required />
         <Input name="password" type="password" label={en.auth.password} minLength={8} required />
@@ -70,6 +72,7 @@ export function AuthPage() {
           {busy ? 'Please wait...' : register ? en.auth.register : en.auth.login}
         </Button>
       </form>
+      </section>
     </main>
   )
 }
