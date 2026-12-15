@@ -65,17 +65,23 @@ export class PostgresRequestRepository implements RequestRepository {
     const client = await this.pool.connect()
     try {
       await client.query('BEGIN')
-      await client.query(
+      const requestUpdate = await client.query(
         `UPDATE item_requests SET status = 'ACCEPTED'
          WHERE id = $1 AND post_id = $2 AND status = 'PENDING'
          RETURNING id`,
         [requestId, postId],
       )
-      await client.query(
+      if (requestUpdate.rowCount !== 1) {
+        throw new RuleViolationError('This request cannot be accepted.')
+      }
+      const postUpdate = await client.query(
         `UPDATE posts SET status = 'PENDING'
          WHERE id = $1 AND giver_id = $2 AND status = 'AVAILABLE'`,
         [postId, giverId],
       )
+      if (postUpdate.rowCount !== 1) {
+        throw new RuleViolationError('This post cannot be accepted.')
+      }
       const room = await client.query(
         `INSERT INTO chat_rooms
          (post_id, request_id, participant_one_id, participant_two_id)

@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import request from 'supertest'
 import type { Express } from 'express'
+import jwt from 'jsonwebtoken'
 
 let app: Express
 
@@ -26,5 +27,24 @@ describe('API skeleton', () => {
   it('restricts CORS to the configured origin', async () => {
     const response = await request(app).get('/health')
     expect(response.headers['access-control-allow-origin']).toBe('http://localhost:5173')
+  })
+
+  it('returns 401 for a protected route without a bearer token', async () => {
+    const response = await request(app).get('/posts/feed?lat=12&lon=77')
+    expect(response.status).toBe(401)
+  })
+
+  it('returns 503 and keeps the app process alive when the DB is unavailable', async () => {
+    const response = await request(app).get('/health')
+    expect(response.status).toBe(503)
+    expect(response.body).not.toHaveProperty('stack')
+  })
+
+  it('returns 400 for invalid feed coordinates', async () => {
+    const token = jwt.sign({ sub: '11111111-1111-4111-8111-111111111111' }, 'test-secret-that-is-at-least-32-characters')
+    const response = await request(app)
+      .get('/posts/feed?lat=91&lon=77')
+      .set('Authorization', `Bearer ${token}`)
+    expect(response.status).toBe(400)
   })
 })

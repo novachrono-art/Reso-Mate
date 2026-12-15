@@ -196,9 +196,9 @@ Each phase should record what was done, why it was done, why it was needed, the 
 |---|---|---|---|
 | 1 | Understand the problem and define MVP assumptions | Complete | Prevent wrong scope and implementation decisions before code begins. |
 | 2 | HLD, schema, API contract, acceptance criteria, and wireframes | Complete | Make architecture and implementation boundaries explicit before code. |
-| 3 | Skeleton, database migration, health endpoint, base UI, and early deployment | In progress - external credentials/deployments required | Establish a runnable full-stack baseline and fix CORS before feature work. |
-| 4 | Register/login, posts, feed, requests, and chat feature loop | In progress - live Supabase/PostgreSQL integration pending | Complete the requested MVP workflow in clean layered slices. |
-| 5 | Posts, feed, and requests | Pending | Implement the core MVP workflow and enforce domain rules. |
+| 3 | Skeleton, database migration, health endpoint, base UI, and early deployment | Complete locally - external deployment pending | Establish a runnable full-stack baseline and fix CORS before feature work. |
+| 4 | Register/login, posts, feed, requests, and chat feature loop | Complete locally - live integration pending | Complete the requested MVP workflow in clean layered slices. |
+| 5 | Error hardening, privacy, constraints, accessibility, and documentation | In progress - live/manual checks pending | Ensure the MVP fails safely and remains usable and private. |
 | 6 | Chat, realtime delivery, and frontend workflow | Pending | Complete the MVP user journey and pickup coordination. |
 | 7 | Testing and accessibility | Pending | Catch broken rules, API regressions, and major WCAG issues before release. |
 | 8 | Deployment and smoke verification | Pending | Deliver a working public MVP and verify the deployed flow. |
@@ -361,6 +361,57 @@ Each phase should record what was done, why it was done, why it was needed, the 
 - **Trade-offs:** An in-memory broadcaster is used as the test/development fallback; Supabase Broadcast is used when service credentials are configured. The MVP uses the brief's room-UUID channel secret rather than Supabase RLS/JWT minting.
 - **Verification:** API production build passes. Frontend production build passes. Vitest reports 2 test files and 4 tests passing. Live migration, PostgreSQL transactions, 5 km feed, and deployed realtime delivery remain pending external infrastructure.
 - **Next phase:** Complete Supabase migration and configure Render/Vercel environment variables, then run live happy/invalid smoke tests before proceeding to Phase 7 or the final deployment phase.
+
+### Phase 5: Harden
+
+- **Status:** In progress
+- **Time box:** 75-85 minutes
+- **Why we did this phase:** To verify that all implementation paths fail safely, private fields remain hidden, chat authorization is participant-only, database constraints reject bad rows, and the UI remains accessible.
+- **Why it was needed:** Feature code alone could still expose sensitive fields, accept illegal database rows, crash the app during database outages, or fail keyboard and low-vision users.
+- **What we changed:** Added privacy and chat tests, API status/error tests, transaction state checks, a database constraint test script, a UI axe test, deployment/setup documentation, and the README.
+- **Blocking questions:** Live Supabase constraints, Lighthouse, keyboard-only walkthrough, 320px/200% zoom, and deployed DB-outage behavior require a running test or production environment.
+
+#### Error handling and empty states
+
+- Centralized unexpected errors in `errorHandler.ts`.
+- zod validation returns `400 INVALID_INPUT`.
+- Missing or invalid Bearer auth returns `401 UNAUTHORIZED`.
+- Missing posts or chat rooms return `404`.
+- Duplicate requests return `409 DUPLICATE_REQUEST`.
+- Illegal state transitions return `422 RULE_VIOLATION`.
+- Unexpected server faults return `500 INTERNAL_ERROR` with implementation details hidden.
+- The feed shows a friendly empty state when no gifts are nearby.
+- Loading, error, and success states are represented in feature screens.
+
+#### Privacy and chat access
+
+- Public user DTO tests verify `exact_location` and `password_hash` are absent from JSON.
+- Post and chat repository queries never select exact location or password hash.
+- Chat history and send services both require membership in `participant_one_id` or `participant_two_id`.
+- A non-participant receives `404`, not `403`, preventing room existence disclosure.
+
+#### Database constraints
+
+- `docs/db_constraint_tests.sql` verifies title, message, chat participant, and duplicate-request constraints reject bad rows.
+- The PostgreSQL acceptance transaction verifies both request and post updates affect exactly one row before committing the chat room.
+- Foreign keys and unique constraints remain in `docs/schema.sql`.
+
+#### Accessibility
+
+- Added a landing-page jest-axe test using Vitest and jsdom.
+- Shared UI copy remains centralized in `en.json`.
+- The layout retains visible focus, the skip link, semantic labels, 44px touch targets, 320px minimum support, and reduced-risk zoom behavior.
+- The final Lighthouse score and keyboard-only walkthrough require manual browser verification.
+
+#### Database outage and documentation
+
+- `/health` executes `SELECT 1`, returns `503` when the DB is unavailable, logs the failure, and leaves the app process running.
+- Added setup, environment, tests, Supabase, Render, Vercel, and trade-off instructions in [README.md](</C:/Users/tilak/Downloads/Reso-Mate/README.md>).
+
+- **Result:** Automated API and UI hardening checks pass. Database constraint execution and browser-manual checks remain pending because no live credentials or deployed origin are available.
+- **Trade-offs:** Automated axe catches common violations but does not replace keyboard or visual review. Lighthouse and 200% zoom evidence must be collected in a real browser after deployment.
+- **Verification:** API build passes, API tests pass 8/8, frontend build passes, frontend axe test passes 1/1. Live constraint SQL and DB-outage deployment smoke checks are not yet executed.
+- **Next phase:** Run live constraint tests and browser accessibility checks, complete the external Phase 3 deployment, then proceed to final deployment/smoke verification.
 
 ### Phase entry template
 
